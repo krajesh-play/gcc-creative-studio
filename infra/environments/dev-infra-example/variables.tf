@@ -132,3 +132,9 @@ variable "create_github_repository_resource" {
   default     = true
 }
 
+
+variable "github_conn_region" {
+  type        = string
+  description = "Region of the 2nd-gen Cloud Build GitHub connection."
+  default     = ""
+}
