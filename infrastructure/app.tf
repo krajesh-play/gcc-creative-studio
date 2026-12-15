@@ -51,7 +51,8 @@ module "compute" {
     WORKFLOWS_LOCATION       = var.region
     BACKEND_URL              = local.backend_url
     WORKFLOWS_EXECUTOR_URL   = "${local.backend_url}/api/workflows-executor"
-    SIGNING_SA_EMAIL         = google_service_account.bucket_reader_sa.email
+    SIGNING_SA_EMAIL               = google_service_account.bucket_reader_sa.email
+    IDENTITY_PLATFORM_ALLOWED_ORGS = var.allowed_orgs
   }
 
   runtime_secrets = {

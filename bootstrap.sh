@@ -846,7 +846,7 @@ run_terraform() {
 
     if [ "$TF_AUTO_APPROVE" = "true" ]; then
         info "Auto-approve flag (--auto-approve) detected. Applying infrastructure modifications automatically..."
-        terraform apply -parallelism=30 "tfplan"
+        terraform apply -parallelism=5 "tfplan"
     else
         warn "⚠️  WARNING: If you are making major database infrastructure changes (e.g., migrating from a Public IP to a Private IP),"
         warn "   your Cloud Run service may crash in a deadlock while Terraform updates the network."
@@ -859,7 +859,7 @@ run_terraform() {
             warn "Apply cancelled by user."
             return 0
         fi
-        terraform apply -parallelism=30 "tfplan"
+        terraform apply -parallelism=5 "tfplan"
     fi
     rm -f tfplan
 }
@@ -1692,7 +1692,7 @@ YAML
         # bootstrap.sh outright, so the log below never prints and the EXIT trap
         # deletes /tmp/izumi-agent. `|| BUILD_STATUS=$?` keeps the failure local.
         local BUILD_STATUS=0
-        gcloud builds submit /tmp/izumi-agent --config=/tmp/izumi-agent/cloudbuild.yaml --project="$GCP_PROJECT_ID" --region="$DEPLOY_REGION" --substitutions="_AGENT_SA_EMAIL=$AGENT_SA_EMAIL,_TRIG_SA_EMAIL=$TRIG_SA" > "$DEPLOY_LOG" 2>&1 || BUILD_STATUS=$?
+        gcloud builds submit /tmp/izumi-agent --config=/tmp/izumi-agent/cloudbuild.yaml --gcs-source-staging-dir="gs://${GCP_PROJECT_ID}-cs-${ENV_NAME}-cb-staging/source" --project="$GCP_PROJECT_ID" --region="$DEPLOY_REGION" --substitutions="_AGENT_SA_EMAIL=$AGENT_SA_EMAIL,_TRIG_SA_EMAIL=$TRIG_SA" > "$DEPLOY_LOG" 2>&1 || BUILD_STATUS=$?
         stop_spinner
 
         if [ $BUILD_STATUS -eq 0 ]; then
